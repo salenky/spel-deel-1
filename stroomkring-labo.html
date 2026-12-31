@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stroomkringlabo</title>
+<meta name="claude:search" content="Stroomkringlabo: een simulator met geluid en effecten om elektrische gelijkstroomkringen te bouwen en te testen. Je plaatst onderdelen op een raster, meet spanning en stroom, leest waarom iets niet werkt en wisselt tussen schemasymbolen en realistische tekeningen.">
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#151b26;--mut:#68707d;--line:#dfe3e8;--hover:#f0f3f7;--acc:#1f5fd6;--bad:#c9303a;--ok:#12835a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1116;--card:#171b22;--ink:#e6e9ef;--mut:#8d96a5;--line:#2a313c;--hover:#202630;--acc:#4c8dff;--bad:#e5484d;--ok:#2fb67c}}:root[data-theme=dark]{--bg:#0e1116;--card:#171b22;--ink:#e6e9ef;--mut:#8d96a5;--line:#2a313c;--hover:#202630;--acc:#4c8dff;--bad:#e5484d;--ok:#2fb67c}
+*{box-sizing:border-box}:root,body{height:100%}body{margin:0;overflow:hidden;user-select:none;background:var(--bg);color:var(--ink);font:13px/1.35 Inter,"Segoe UI",system-ui,sans-serif}
+main{height:100%;padding:10px;gap:10px;display:grid;grid-template-columns:236px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+header,#tools,#stat,#s,#opt button,dialog{border:1px solid var(--line);border-radius:8px}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card);padding:7px 10px}
+h1{margin:0 auto 0 0;font-size:15px;font-weight:600;display:flex;align-items:center;gap:9px}h1::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--acc)}
+header .grp>div,.seg{display:flex;gap:4px;align-items:center}header .grp>small{display:none}.seg b{font-weight:500;color:var(--mut);margin-right:4px}
+button{font:inherit;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+button:hover{background:var(--hover)}button:active{transform:translateY(1px)}button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);--ink:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+#tools{display:flex;flex-direction:column;gap:4px;min-height:0;background:var(--card);padding:8px}
+#tools .grp{flex:1 1 20px;min-height:0;display:flex;flex-direction:column;border-bottom:1px solid var(--line);padding-bottom:8px}#tools .grp:last-child{border:0;padding:0}
+#tools .grp:nth-child(-n+3):nth-child(odd){flex-grow:2}
+#tools small{color:var(--mut);font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;margin:2px 0 4px}
+#tools .grp>div{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:4px}
+#tools .grp button{flex:1 1 30%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:0;overflow:hidden;padding:1px;font-size:11px;touch-action:none}
+#tools .grp:first-child button{flex-basis:45%}
+.ic{width:100%;flex:0 1 38px;min-height:0}#tools i svg{display:block;width:22px;height:22px}
+main>div:not(#tools){display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+#bar{flex:none;height:36px;display:flex;flex-direction:row-reverse;gap:8px}
+#opt{flex:0 1 auto;max-width:72%;display:flex;gap:4px;overflow-x:auto}#opt:empty{display:none}#opt button{padding:4px 10px}
+#opt b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;box-shadow:inset 0 0 0 1px #0004}
+#opt input{font:inherit;width:84px;height:100%;color:var(--ink);background:var(--card);border:1px solid var(--acc);border-radius:6px;padding:2px 8px}#opt label{display:flex;align-items:center;gap:5px}
+#stat{flex:1;min-width:0;overflow:auto;display:flex;align-items:center;gap:9px;padding:2px 12px;background:var(--card);color:var(--mut);font-weight:500}
+#stat::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--mut)}
+#stat.ok{color:var(--ok);border-color:var(--ok)}#stat.ok::before{background:var(--ok)}#stat.short{color:var(--bad);border-color:var(--bad)}#stat.short::before{background:var(--bad)}
+#wrap{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}#zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:4px}#zoom button{min-width:34px;height:32px;padding:0 8px;font-size:15px}
+#s{flex:1;height:0;min-height:0;width:100%;display:block;touch-action:none;background:var(--card);cursor:crosshair}#s.echt g{filter:drop-shadow(0 3px 3px #0008)}
+dialog{width:min(640px,94vw);max-height:90%;overflow:auto;background:var(--card);color:var(--ink);padding:18px}dialog::backdrop{background:#0009}dialog h2{font-size:13px;font-weight:600;margin:14px 0 5px}dialog p{margin:4px 0}
+.sym{display:flex;flex-wrap:wrap;gap:6px}.sym figure{margin:0;width:116px;border:1px solid var(--line);border-radius:6px;padding:4px;text-align:center;font-size:12px}.sym svg{width:50px;height:34px}
+@media(max-width:700px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:6px;padding:6px}h1,.seg b{display:none}header{gap:6px}header button{padding:4px 7px;font-size:12px}
+#tools{flex-direction:row;overflow-x:auto}#tools .grp{flex:none!important;border:0;padding:0}#tools .grp>div{flex-wrap:nowrap}#tools .grp button{flex:none!important;width:60px;height:48px;touch-action:pan-x}
+#bar{flex-direction:column;height:auto}#stat{flex:none;height:36px}#opt{max-width:none;height:32px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Stroomkringlabo</h1>
+<div class="seg"><b>Weergave:</b><button id="vS" aria-pressed="true">Officieel schema</button><button id="vE" aria-pressed="false">Zoals in het echt</button></div>
+<div class="grp"><div><button id="undo" title="Ongedaan maken (Ctrl+Z)">↶</button><button id="redo" title="Opnieuw (Ctrl+Y)">↷</button><button id="info">Info</button><button id="geluid"></button><button id="wis">Alles wissen</button></div></div></header>
+<div id="tools"></div>
+<div><div id="bar"><div id="opt"></div><div id="stat" role="status"></div></div><div id="wrap"><svg id="s" aria-label="Tekenveld"></svg><div id="zoom"><button id="in" aria-label="Inzoomen">＋</button><button id="uit" aria-label="Uitzoomen">－</button><button id="mid" aria-label="Naar de batterij" title="Naar de batterij">⌖</button></div></div>
+</div>
+</main>
+<dialog id="dlg"><button id="dicht">Sluiten</button><div id="uitleg"></div></dialog>
+<script>
+const $=q=>document.querySelector(q),svg=$('#s');
+const T={sel:['Kies'],wire:['Draad'],bat:['Batterij',9,'V'],lamp:['Lamp',9,'V'],res:['Weerstand',100,'Ω'],sw:['Schakelaar'],led:['LED'],mot:['Motor',20,'Ω'],fuse:['Zekering',1,'A'],cap:['Condensator',1000,'µF'],am:['Ampèremeter'],vm:['Voltmeter'],del:['Gum'],pan:['Schuiven'],buz:['Zoemer']};
+let E=[],tool='wire',sel=null,real=false,V=[],down=false;
+const pref={led:0},LED=[['Rood','#ff3b2f',2],['Oranje','#ff8a1f',2.1],['Geel','#ffd61f',2.1],['Groen','#28d15a',2.2],['Blauw','#2f7bff',3],['Wit','#f4f7ff',3.2]],CH={bat:[1.5,3,4.5,6,9,12,24],lamp:[3,6,9,12,24],res:[10,100,220,470,1000,10000]};
+const mk=(t,x,y,h,o={})=>({t,x,y,h,v:pref[t]??T[t][1],col:pref.led,flip:false,open:t=='sw',dead:'',U:0,I:0,vc:0,off:0,ang:0,...o});
+const W=1e5,OFF=5e4;
+const ends=e=>{let a=(e.y+OFF)*W+e.x+OFF,b=a+(e.h?1:W);return e.flip?[b,a]:[a,b]};
+function GE(e,dt){if(e.dead)return[1e-12,0];const v=e.v;switch(e.t){
+case'wire':return[1e4,0];case'buz':return[.01,0];case'bat':return[2,v];case'res':case'mot':return[1/v,0];
+case'lamp':return[3/(v*v),0];case'sw':return[e.open?1e-12:1e4,0];
+case'led':return e.on?[.1,LED[e.col][2]]:[1e-12,0];case'fuse':case'am':return[100,0];
+case'cap':return[v*1e-6/dt,e.vc];default:return[1e-7,0]}}
+function solve(dt){E.forEach(e=>e.on=false);
+const id={};let N=0;for(const e of E)for(const n of ends(e))id[n]??=N++;
+for(let it=0;it<30;it++){
+ const A=Array.from({length:N},(_,i)=>{const r=Array(N+1).fill(0);r[i]=1e-9;return r}),V=[];
+ for(const e of E){const[a,b]=ends(e).map(n=>id[n]),[G,s]=GE(e,dt);A[a][a]+=G;A[b][b]+=G;A[a][b]-=G;A[b][a]-=G;A[a][N]+=G*s;A[b][N]-=G*s}
+ for(let c=0;c<N;c++){let p=c;for(let r=c+1;r<N;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];
+  for(let r=c+1;r<N;r++){const f=A[r][c]/A[c][c];if(f)for(let k=c;k<=N;k++)A[r][k]-=f*A[c][k]}}
+ for(let r=N-1;r>=0;r--){let s=A[r][N];for(let k=r+1;k<N;k++)s-=A[r][k]*V[k];V[r]=s/A[r][r]}
+ let ch=false;
+ for(const e of E){const[a,b]=ends(e).map(n=>id[n]),[G,s]=GE(e,dt);e.U=V[a]-V[b];e.I=G*(e.U-s);
+  if(e.t=='led'&&!e.dead){const on=e.on?e.I>0:e.U>LED[e.col][2];if(on!=e.on){e.on=on;ch=true}}}
+ if(!ch)break}
+}
+function step(dt){solve(dt);for(const e of E){
+ if(e.t=='cap')e.vc=e.U;if(e.dead)continue;
+ if(e.t=='lamp'&&Math.abs(e.U)>1.5*e.v)e.dead='Lamp doorgebrand: meer dan 1,5 keer de spanning waarvoor ze gemaakt is.';
+ if(e.t=='led'&&e.I>.03)e.dead='LED kapot door te veel stroom (meer dan 30 mA). Zet er een weerstand mee in serie: R = (U − 2 V) / 0,015 A, bij 9 V ongeveer 470 Ω.';
+ if(e.t=='led'&&e.U<-5)e.dead='LED kapot: meer dan 5 V in de verkeerde richting.';
+ if(e.t=='res'&&e.U*e.I>5)e.dead='Weerstand doorgebrand: meer dan 5 W. Kies een grotere weerstand of lagere spanning.';
+ if(e.t=='fuse'&&Math.abs(e.I)>e.v)e.dead='Zekering gesprongen: de stroom was groter dan haar waarde. Los eerst de oorzaak op.'}}
+const fm=(x,u)=>{const a=Math.abs(x);if(a<1e-7)return'0 '+u;const[k,p]=a<.001?[1e6,'µ']:a<1?[1e3,'m']:a>=1000?[.001,'k']:[1,''];return(+(x*k).toPrecision(3)).toLocaleString('nl-BE')+' '+p+u};
+let DX=80,DY=80;
+let cam,bi=0;
+const rect=()=>svg.getBoundingClientRect();
+const base=()=>{const b=rect();return Math.min(b.width/640,b.height/480)||1};
+function clamp(){cam.z=Math.min(base()*3,Math.max(base()*.2,cam.z))}
+function recenter(){const bats=E.filter(e=>e.t=='bat'),list=bats.length?[bats[bi++%bats.length]]:E,m=list.map(mid),c=(i,d)=>m.length?(Math.min(...m.map(p=>p[i]))+Math.max(...m.map(p=>p[i])))/2:d;cam={x:c(0,320),y:c(1,240),z:base()}}
+function fit(){if(!cam)recenter();const b=rect(),w=b.width/cam.z,h=b.height/cam.z;svg.setAttribute('viewBox',`${cam.x-w/2} ${cam.y-h/2} ${w} ${h}`)}
+function zoomAt(px,py,f){const b=rect(),dx=px-b.left-b.width/2,dy=py-b.top-b.height/2,wx=cam.x+dx/cam.z,wy=cam.y+dy/cam.z;cam.z*=f;clamp();cam.x=wx-dx/cam.z;cam.y=wy-dy/cam.z;clamp()}
+const zoomMid=f=>{const b=rect();zoomAt(b.left+b.width/2,b.top+b.height/2,f)};
+const P=n=>[DX*(n%W-OFF+.5),DY*(Math.floor(n/W)-OFF+.5)];
+function loose(){const d={};E.forEach(e=>ends(e).forEach(n=>d[n]=(d[n]||0)+1));return Object.keys(d).filter(n=>d[n]==1).map(Number)}
+function diagnose(){const m=[],add=(t,c='bad')=>m.push(`<p class="${c}">${t}</p>`),has=t=>E.filter(e=>e.t==t),bats=has('bat');
+ if(!E.length)return'<p>Begin met een batterij, een lamp en draden.</p>';
+ if(!bats.length)add('Er is geen spanningsbron. Voeg een batterij toe.');
+ new Set(E.map(e=>e.dead).filter(x=>x)).forEach(x=>add(x));
+ const I=Math.max(0,...bats.map(e=>Math.abs(e.I)));
+ if(I>3){add(`Kortsluiting of veel te grote stroom (${fm(I,'A')}). Er is een pad van + naar − met bijna geen weerstand. In het echt wordt de batterij heet.`);
+  if(has('am').some(e=>Math.abs(e.I)>1))add('Een ampèremeter heeft bijna geen weerstand: zet hem in serie, nooit parallel.')}
+ else if(bats.length&&I<2e-6){add('Er loopt geen stroom uit de batterij.');
+  if(has('sw').some(e=>e.open))add('Een schakelaar staat open. Tik erop.');
+  if(has('led').some(e=>bats.every(b=>b.v<LED[e.col][2])))add('De batterijspanning is te laag voor deze LED.');
+  if(has('led').some(e=>e.U<-.1))add('De LED staat omgekeerd: ze geleidt maar in één richting. Draai haar om.');
+  if(has('vm').some(e=>Math.abs(e.U)>1))add('Staat de voltmeter in serie? Zijn weerstand is enorm: zet hem parallel over een onderdeel.');
+  if(has('cap').some(e=>Math.abs(e.U)>1))add('De condensator is (bijna) opgeladen en blokkeert dan gelijkstroom.');
+  if(!m.some(x=>/schakelaar|LED|volt|condens/.test(x)))add('De kring is niet gesloten: er moet een volledige lus zijn van + naar −.')}
+ else if(I>=2e-6)for(const e of E){const n=T[e.t][0];
+  if(['lamp','res','mot','led','buz'].includes(e.t)&&!e.dead&&Math.abs(e.I)<2e-6)add(e.t=='led'&&e.U<0?'De LED staat omgekeerd. Draai haar om.':`${n} krijgt geen stroom: overbrugd door een draad, of niet in een gesloten lus.`);
+  else if(e.t=='lamp'&&!e.dead&&e.U*e.I<1)add('Een lamp brandt zwak of nauwelijks: ze krijgt te weinig spanning (bijvoorbeeld door serieschakeling).','')}
+ if(loose().length)add('Rode cirkels tonen losse uiteinden.','');
+ return m.join('')||'<p class="ok">De kring is gesloten en werkt.</p>'}
+const L=(a,b,c,d,s='var(--ink)',w=3)=>`<path d="M${a} ${b}L${c} ${d}" stroke="${s}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+const R=(x,y,w,h,f,s='none',r=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="2.5"/>`;
+const C=(r,f,s='var(--ink)',y=0)=>`<circle cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="3"/>`;
+const Tx=(t,x,y,f='var(--ink)',s=13)=>`<text x="${x}" y="${y}" fill="${f}" font-size="${s}" text-anchor="middle">${t}</text>`;
+const lead=(g,c,w)=>L(-40,0,-g,0,c,w)+L(g,0,40,0,c,w);
+function schema(e){const l=g=>lead(g),bg='var(--card)';switch(e.t){
+case'buz':return l(14)+`<path d="M-14 8A14 14 0 0 1 14 8Z" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>`;
+case'wire':return L(-40,0,40,0);
+case'bat':return l(5)+L(-5,-18,-5,18)+L(5,-9,5,9,'var(--ink)',7)+Tx('+',-16,-8)+Tx('−',17,-8);
+case'lamp':return l(15)+C(15,bg)+L(-10,-10,10,10)+L(-10,10,10,-10);
+case'res':return l(20)+R(-20,-9,40,18,bg,'var(--ink)');
+case'sw':return l(15)+L(-15,0,e.open?11:15,e.open?-18:0)+C(2,'var(--ink)').replace('<circle','<circle cx="-15"')+C(2,'var(--ink)').replace('<circle','<circle cx="15"');
+case'led':return l(10)+`<path d="M-10 -12L10 0L-10 12Z" fill="${LED[e.col][1]}" fill-opacity="${e.on?1:.3}" stroke="var(--ink)" stroke-width="3"/>`+L(10,-12,10,12)+L(0,-12,8,-22,'var(--ink)',2)+L(9,-9,17,-19,'var(--ink)',2)+'<path d="M9 -23.5L7 -16L2.3 -20ZM18 -20.5L16 -13L11.3 -17Z" fill="var(--ink)"/>';
+case'fuse':return l(18)+R(-18,-8,36,16,bg,'var(--ink)')+L(-18,0,e.dead?-6:18,0);
+case'cap':return l(5)+L(-5,-16,-5,16)+L(5,-16,5,16);
+default:return l(15)+C(15,bg)}}
+function echt(e){const l=g=>lead(g,'#c87a3c',5),glow=(r,c,a)=>a>.02?`<circle r="${r}" fill="${c}" opacity="${a}"/>`:'',p=Math.abs(e.U*e.I);switch(e.t){
+case'buz':return l(18)+C(19,'#222','#000')+C(5,'#000','#666')+(Math.abs(e.I)>.01?'<path d="M-8 -24Q0 -31 8 -24M-13 -30Q0 -41 13 -30" stroke="#ffd83d" stroke-width="3" fill="none"/>':'');
+case'wire':return L(-40,0,40,0,'#111',10)+L(-40,0,40,0,'#d8463b',7);
+case'bat':return l(28)+R(-28,-16,56,32,'url(#blk)','#000',6)+R(-28,-16,20,32,'url(#gold)')+L(-25,-11,25,-11,'#ffffff66',3)+R(28,-6,5,12,'#bbb')+R(-33,-6,5,12,'#d33')+Tx('+',-18,5,'#000',18)+Tx('−',18,5,'#fff',18);
+case'lamp':return l(12)+glow(36,'#ffe45c',e.dead?0:Math.min(.8,p/3))+R(-12,-2,24,18,'#999','#555')+C(18,e.dead?'#666':p>.05?'url(#lit)':'url(#glas)','#789',-10)+'<path d="M-11 -17Q-7 -25 3 -24" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'+`<path d="M-6 0L-6 -10L-2 -16L2 -8L6 -16L6 0" fill="none" stroke="${p>.05?'#f60':'#555'}" stroke-width="2"/>`;
+case'res':{const[d,x]=(+e.v).toExponential(1).split('e'),c=['#111','#7a4a21','#d22','#f80','#fd0','#2a2','#26c','#83c','#888','#fff'],m=x-1;
+ return l(24)+R(-24,-10,48,20,'#e8cf9d','#a88a5a',8)+[c[d[0]],c[d[2]],c[m]||'#c9a227','#c9a227'].map((f,i)=>R([-15,-7,1,14][i],-10,5,20,f)).join('')}
+case'sw':return l(22)+R(-28,-14,56,28,'#ddd','#777',6)+L(0,0,e.open?-14:14,-20,'#c22',9)+C(5,'#555','#333');
+case'led':{const c=LED[e.col][1],leg=d=>`<path d="${d}" fill="none" stroke="#c9ced3" stroke-width="4" stroke-linejoin="round"/>`;
+ return leg('M-40 0H-18L-13 -5L-7 0V-10')+leg('M40 0H7V-10')+glow(30,c,e.on&&!e.dead?Math.min(.8,e.I*50):0)+`<path d="M-13 -9V-20A13 13 0 0 1 13 -20V-9Z" fill="${e.dead?'#544':c}" fill-opacity="${e.on?1:.6}" stroke="#333" stroke-width="2"/>`+R(-16,-11,30,6,c,'#333')+Tx('+',-26,-7,'#fff',16)+Tx('−',26,-7,'#fff',16)}
+case'mot':return l(22)+R(-22,-17,44,34,'#8d99a3','#4b5660',8)+`<g transform="rotate(${e.ang})">`+L(-14,0,14,0,'#fd0',6)+L(0,-14,0,14,'#fd0',6)+'</g>'+C(4,'#333','#111');
+case'fuse':return l(22)+R(-22,-9,44,18,'#cfeaf5','#678')+R(-24,-10,9,20,'#aaa')+R(15,-10,9,20,'#aaa')+L(-15,0,e.dead?-4:15,0,'#444',2);
+case'cap':return l(16)+R(-16,-22,32,44,'#2456a8','#123',8)+R(6,-22,6,44,'#cdd9ee');
+default:return l(28)+R(-28,-20,56,40,e.t=='am'?'#e9b93a':'#3a8fd0','#222',6)+R(-22,-14,44,18,'#cfe3c4')}}
+const grad=(id,a,b,t='linear')=>`<${t}Gradient id="${id}"${t=='linear'?' x1="0" y1="0" x2="0" y2="1"':' cx=".35" cy=".3" r=".8"'}><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></${t}Gradient>`;
+const pat=(id,w,h,g)=>`<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${g}</pattern>`;
+const DEFS=grad('blk','#555','#0c0c0c')+grad('gold','#ffe08a','#a86a10')+grad('glas','#fff','#9cc3d6','radial')+grad('lit','#fff','#ffb300','radial')
++pat('paper',80,80,'<path d="M20 0V80M60 0V80M0 20H80M0 60H80" stroke="var(--line)" stroke-width=".5" opacity=".5"/><path d="M40 0V80M0 40H80" stroke="var(--line)" opacity=".8"/><circle cx="40" cy="40" r="3.5" fill="var(--mut)"/>')
++pat('wood',80,80,'<path d="M0 0H80V80H0Z" fill="#2c343f"/><path d="M0 40H80M40 0V80" stroke="#3b4553"/><circle cx="40" cy="40" r="3.5" fill="#8593a6"/>');
+function draw(){fit();let s='<defs>'+DEFS+[['g','#ffd83d'],...LED.map((l,i)=>['h'+i,l[1]])].map(([i,c])=>`<radialGradient id="${i}"><stop stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')+'</defs>';const vb=svg.viewBox.baseVal;s+=`<rect x="${vb.x}" y="${vb.y}" width="${vb.width}" height="${vb.height}" fill="url(#${real?'wood':'paper'})"/>`;
+ for(const e of E){const[x,y]=mid(e),half=(e.h?DX:DY)/2,wc=real?'#c87a3c':'var(--ink)',ww=real?5:3,r=(e.h?0:90)+(e.flip?180:0),txt=real?'#fff':'var(--ink)';
+  if(e==sel)s+=R(x-(e.h?40:26),y-(e.h?26:40),e.h?80:52,e.h?52:80,'none','#f90',8);
+  const age=performance.now()-e.born,k=age>=0&&age<250?1+.4*(1-age/250):1,q=Math.abs(e.U*e.I)*(e.t=='led'?60:1);
+  if((e.t=='lamp'||e.t=='led')&&!e.dead&&q>.05)s+=`<circle cx="${x}" cy="${y}" r="${28+Math.min(32,q*7)+Math.sin(performance.now()/90)}" fill="url(#${e.t=='led'?'h'+e.col:'g'})" opacity="${Math.min(1,q/2)}"/>`;
+  s+=`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${e.t=='wire'?(real?L(-half,0,half,0,'#111',10)+L(-half,0,half,0,'#d8463b',7):L(-half,0,half,0)):L(-half,0,-39,0,wc,ww)+L(39,0,half,0,wc,ww)+(real?echt:schema)(e)}</g>`;
+  if(Math.abs(e.I)>1e-4){const[a,b]=ends(e),[c,d]=P(a),[f,g]=P(b);for(const[w,o,col]of[[13,.3,real?'#ffd83d':'#19c8ff'],[6,1,real?'#fff6b0':'#19c8ff']])s+=`<path d="M${c} ${d}L${f} ${g}" stroke="${col}" opacity="${o}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="0 20" stroke-dashoffset="${-e.off}"/>`}
+  if(e.t=='am'||e.t=='vm')s+=real?Tx(e.t=='am'?fm(e.I,'A'):fm(e.U,'V'),x,y-1,'#111',11)+Tx(e.t=='am'?'A':'V',x,y+16,'#111'):Tx(e.t=='am'?'A':'V',x,y+6,txt,17);
+  if(e.t=='mot'&&!real)s+=Tx('M',x,y+6,txt,17);
+  const lab=e.dead?'kapot':e.t=='sw'?(e.open?'uit':'aan'):e.t=='am'?(real?'':fm(e.I,'A')):e.t=='vm'?(real?'':fm(e.U,'V')):e.v?fm(+e.v*(e.t=='cap'?1e-6:1),T[e.t][2]==='µF'?'F':T[e.t][2]):'';
+  if(e.t!='wire'&&lab)s+=e.h?Tx(lab,x,y+32,txt):Tx(lab,x+46,y+5,txt)}
+ const dg={};E.forEach(e=>ends(e).forEach(n=>dg[n]=(dg[n]||0)+1));
+ for(const n in dg)if(dg[n]>2){const[x,y]=P(+n);s+=`<circle cx="${x}" cy="${y}" r="${real?8:6}" fill="${real?'#c87a3c':'var(--ink)'}"/>`}
+ for(const n of loose()){const[x,y]=P(n);s+=`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#f33" stroke-width="3"/>`}
+ if(ghost){const[x,y]=mid(ghost);s+=`<g opacity=".5" transform="translate(${x} ${y}) rotate(${ghost.h?0:90})">${(real?echt:schema)(ghost)}</g>`}
+ for(const p of FX)s+=p.ring?`<circle cx="${p.x}" cy="${p.y}" r="${8+(.5-p.l)*110}" fill="none" stroke="${p.c}" stroke-width="${p.l*12}" opacity="${p.l*2}"/>`:`<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${p.c}" opacity="${Math.min(1,p.l*1.6)}"/>`;
+ svg.innerHTML=s;svg.classList.toggle('echt',real)}
+function inspect(){const e=sel,t=e?e.t:tool,cur=e?(t=='led'?e.col:e.v):pref[t]??(T[t]||[])[1];
+ let h=t=='led'?LED.map((l,i)=>`<button data-v="${i}" aria-pressed="${i==cur}"><b style="background:${l[1]}"></b>${l[0]}</button>`).join(''):(CH[t]||[]).map(v=>`<button data-v="${v}" aria-pressed="${v==cur}">${fm(v,T[t][2])}</button>`).join('');
+ if(e&&t!='wire')h+=`<button data-a="flip">⇄ ${t=='led'?'Beentjes draaien':'Omdraaien'}</button><button data-a="del">Verwijder</button>${e.dead?'<button data-a="fix">Vervang</button>':''}`;
+ if(t=='res')h=`<label><input id="own" inputmode="decimal" aria-label="Eigen weerstand in ohm" value="${String(cur).replace('.',',')}"> Ω</label>`+h;
+ $('#opt').innerHTML=h}
+$('#opt').oninput=ev=>{const m=ev.target.value.trim().replace(',','.').match(/^(\d*\.?\d+)\s*([kKM]?)$/),n=m?m[1]*({k:1e3,K:1e3,M:1e6}[m[2]]||1):0;if(!(n>0))return;pref.res=n;if(sel&&sel.t=='res'){sel.v=n;sel.dead=''}document.querySelectorAll('#opt [data-v]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v==n));save()};
+$('#dicht').onclick=()=>$('#dlg').close();
+$('#info').onclick=()=>{const pic=g=>`<svg viewBox="-42 -30 84 60">${g}</svg>`;
+$('#uitleg').innerHTML=`<h2>Zo werkt het</h2><p>Kies een onderdeel en tik tussen twee punten. Sleep een onderdeel uit het menu naar het veld, of versleep een onderdeel dat er al ligt. Draad en Gum kun je slepen. Met elk ander gereedschap, of met de rechtermuisknop, sleep je het veld. Zoom met het muiswiel, twee vingers of de knoppen rechtsonder. Tik op een schakelaar om hem aan of uit te zetten. Met Kies verander of draai je een onderdeel. Rode cirkels zijn losse uiteinden.</p><p>Bij een weerstand kun je zelf een waarde typen, bv. 330 of 4,7k.</p>
+<h2>Formules</h2><p>U = R × I, I = U / R, R = U / I, P = U × I</p><p>Serie: R = R1 + R2. Overal dezelfde stroom, de spanning verdeelt zich.</p><p>Parallel: 1/R = 1/R1 + 1/R2. Overal dezelfde spanning, de stroom verdeelt zich.</p><p>Kirchhoff: in een knooppunt komt evenveel stroom toe als er vertrekt. In een lus is de som van de spanningen nul.</p><p>Ampèremeter in serie, voltmeter parallel.</p>
+<h2>Leds</h2><p>Drempelspanning: ${LED.map(l=>l[0].toLowerCase()+' '+fm(l[2],'V')).join(', ')}. Zet altijd een weerstand in serie: R = (U batterij − U led) / 0,015 A.</p>
+<h2>Kleurcode weerstand</h2><p>0 zwart, 1 bruin, 2 rood, 3 oranje, 4 geel, 5 groen, 6 blauw, 7 paars, 8 grijs, 9 wit. Ring 1 en 2 zijn cijfers, ring 3 is het aantal nullen, goud is 5 % tolerantie.</p>
+<h2>Symbolen: schema en echt</h2><div class="sym">`+['bat','lamp','led','res','sw','mot','fuse','cap','am','vm','buz'].map(k=>{const e=mk(k,0,0,true),l={am:'A',vm:'V',mot:'M'}[k];return`<figure>${pic(schema(e)+(l?Tx(l,0,6,'var(--ink)',17):''))}${pic(echt(e))}<figcaption>${T[k][0]}</figcaption></figure>`}).join('')+'</div>';
+$('#dlg').showModal()};
+$('#opt').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const{a,v}=b.dataset;
+ if(v!=null){const t=sel?sel.t:tool;pref[t]=+v;if(sel){sel[t=='led'?'col':'v']=+v;sel.dead=''}}
+ else if(a=='flip')sel.flip=!sel.flip;else if(a=='del'){kill(sel);sel=null}else{sel.dead='';sel.vc=0}
+ tone(660,.05,'sine',.1);inspect();save()};
+function panels(){const d=document.createElement('div');d.innerHTML=diagnose();const bad=d.querySelector('.bad'),c=state=='short'?'short':state=='ok'&&!bad?'ok':'',s=$('#stat');
+ s.className=c;s.textContent=c=='ok'?'De kring werkt':(bad||d.querySelector('p')||d).textContent}
+let bz=0;
+$('#undo').onclick=()=>undo(-1);$('#redo').onclick=()=>undo(1);
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;const k=e.key.toLowerCase(),m=e.ctrlKey||e.metaKey;
+ if(m&&(k=='z'||k=='y')){e.preventDefault();undo(k=='y'||e.shiftKey?1:-1)}
+ else if(sel&&(k=='delete'||k=='backspace')){kill(sel);sel=null;inspect();save()}else if(sel&&k=='r'){sel.flip=!sel.flip;save()}});
+let FX=[],AC,hum,mute=false,state=null;
+try{mute=localStorage.getItem('stil')==='1'}catch{}
+const label=()=>$('#geluid').textContent=mute?'Geluid uit':'Geluid aan';label();
+$('#geluid').onclick=()=>{mute=!mute;label();try{localStorage.setItem('stil',mute?'1':'0')}catch{}[659,988].forEach((f,i)=>tone(f,.12,'sine',.2,i*.09))};
+let out,echo;
+function audio(){try{if(!AC){AC=new AudioContext();const comp=AC.createDynamicsCompressor();comp.connect(AC.destination);out=AC.createGain();out.gain.value=.9;out.connect(comp);
+ echo=AC.createDelay();echo.delayTime.value=.13;const fb=AC.createGain(),wet=AC.createGain();fb.gain.value=.3;wet.gain.value=.25;echo.connect(fb).connect(echo);
+ const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='triangle';f.frequency.value=400;g.gain.value=0;o.connect(f).connect(g).connect(out);o.start();hum={o,g}}AC.resume()}catch{}}
+addEventListener('pointerdown',audio,true);addEventListener('keydown',audio,true);
+function env(src,d,vol,delay){const t=AC.currentTime+delay,g=AC.createGain();g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+d);src.connect(g);g.connect(out);g.connect(echo);src.start(t);src.stop(t+d+.02)}
+function tone(f,d=.08,type='triangle',vol=.15,delay=0,to=f){if(mute||!AC)return;const t=AC.currentTime+delay;const o=AC.createOscillator();o.type='sine';o.frequency.value=f;env(o,Math.min(d,.22),vol*.6,delay)}
+function noise(d,f,vol,delay=0,to=f){if(mute||!AC)return;const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*d|0,AC.sampleRate),a=b.getChannelData(0),q=AC.createBiquadFilter(),t=AC.currentTime+delay;for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;n.buffer=b;q.type='bandpass';q.Q.value=1.2;q.frequency.setValueAtTime(f,t);q.frequency.exponentialRampToValueAtTime(to,t+d);n.connect(q);env({connect:x=>q.connect(x),start:t=>n.start(t),stop:t=>n.stop(t)},d,vol,delay)}
+function zap(){noise(.08,900,.25);tone(150,.18,'sine',.35)}
+addEventListener('click',e=>{if(e.target.closest('header button,#zoom button')){noise(.015,2500,.12)}});
+const mid=e=>[DX*(e.x+(e.h?1:.5)),DY*(e.y+(e.h?.5:1))];
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function burst(x,y,n,c,v=220){if(still())return;for(let i=0;i<n;i++){const a=Math.random()*6.3,q=v*(.3+Math.random());FX.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,g:400,l:.6,c,r:2+Math.random()*2})}}
+const NOTE=[523,587,659,784,880,1047,1175,1319],note=i=>NOTE[((i%8)+8)%8];
+const ring=(x,y,c)=>{if(!still())FX.push({ring:1,x,y,vx:0,vy:0,g:0,l:.5,c})};
+const pop=e=>{burst(...mid(e),10,'#5bc8ff',150);ring(...mid(e),'#5bc8ff');noise(.02,2200,.15);tone(620,.06,'sine',.14)};
+const flash=()=>{if(!still())$('#wrap').animate([{filter:'brightness(2.2) saturate(2)'},{filter:'none'}],450)};
+const shake=()=>{if(!still())svg.animate([0,-10,8,-5,3,0].map(x=>({transform:`translateX(${x}px)`})),350)};
+function juice(dt){if(performance.now()>bz&&E.some(e=>e.t=='buz'&&!e.dead&&Math.abs(e.I)>.01)){tone(2300,.12,'square',.03);bz=performance.now()+170}const bats=E.filter(e=>e.t=='bat'),short=bats.some(e=>Math.abs(e.I)>3),loads=E.filter(e=>['lamp','led','mot','res','buz'].includes(e.t)&&!e.dead&&Math.abs(e.U*e.I)>.02),st=short?'short':loads.length?'ok':'';
+ for(const e of E){const lit=(e.t=='lamp'||e.t=='led')&&!e.dead&&Math.abs(e.U*e.I)>(e.t=='led'?.01:.2);if(lit&&!e.lit){tone(880,.12,'sine',.07,.05);ring(...mid(e),e.t=='led'?LED[e.col][1]:'#ffd83d')}e.lit=lit;if(e.dead&&!e.was){flash();burst(...mid(e),34,'#ffb21e',280);zap();shake()}e.was=!!e.dead;
+  if(e.dead&&!still()&&Math.random()<dt*6){const[x,y]=mid(e);FX.push({x,y,vx:Math.random()*24-12,vy:-30,g:-20,l:1.2,c:'#8a8a8a',r:6})}}
+ if(short&&Math.random()<dt*12)burst(...mid(bats[0]),3,'#ffd21e',150);
+ if(st!==state){if(st=='ok'){tone(659,.12,'sine',.12);tone(988,.2,'sine',.1,.09);loads.forEach(e=>burst(...mid(e),14,'#ffd83d',160))}
+  if(st=='short'){flash();tone(440,.14,'sine',.22);tone(330,.2,'sine',.22,.17);shake()}
+  state=st}
+ for(const p of FX){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt}FX=FX.filter(p=>p.l>0);
+ if(hum){const m=E.reduce((a,e)=>a+(e.t=='mot'&&!e.dead?Math.abs(e.I):0),0);hum.o.frequency.value=50+Math.min(250,m*300);hum.g.gain.value=mute||m<.01?0:Math.min(.025,m*.05)}}
+let hist=[],hp=-1;
+const snap=()=>JSON.stringify(E,['t','x','y','h','v','col','flip','open','dead','b']),store=j=>{try{localStorage.setItem('kring',j)}catch{}};
+function save(){const j=snap();if(j!==hist[hp]){hist.splice(++hp);hist.push(j)}store(j)}
+function undo(d){if(hist[hp+d]==null)return;hp+=d;E=JSON.parse(hist[hp]).map(o=>mk(o.t,o.x,o.y,o.h,o));sel=null;inspect();store(hist[hp]);tone(d<0?600:800,.12,'sine',.2,0,d<0?300:1300)}
+function edge(ev){const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse()),x=q.x/DX-.5,y=q.y/DY-.5;
+ const h=Math.abs(y-Math.round(y))<Math.abs(x-Math.round(x)),ex=h?Math.floor(x):Math.round(x),ey=h?Math.round(y):Math.floor(y);
+ return{h,x:ex,y:ey}}
+function kill(a){E=E.filter(e=>e!=a)}
+const free=(c,...skip)=>!E.some(f=>!skip.includes(f)&&f.h==c.h&&f.x==c.x&&f.y==c.y);
+function place(k,p){if(!free(p))return;const n=mk(k,p.x,p.y,p.h,{born:performance.now()});E.push(n);pop(n);sel=k=='wire'?null:n;inspect();save()}
+function move(a,p){if(free(p,a))Object.assign(a,p)}
+function act(ev,first){const p=edge(ev);if(!p)return;const f=E.find(e=>e.h==p.h&&e.x==p.x&&e.y==p.y);
+ const born=performance.now();
+ if(f&&f.t=='sw'&&tool!='del'){if(first){f.open=!f.open;noise(.02,1800,.35);tone(f.open?330:440,.05,'sine',.12);sel=f;inspect();save()}return}
+ if(first&&f&&f==sel&&f.t=='led'&&tool!='del'){f.flip=!f.flip;tone(700,.15,'sine',.2,0,1100);save();return}
+ if(tool=='sel'){sel=f||null;if(f&&f.t=='sw'){f.open=!f.open;tone(f.open?300:900,.05,'square')}else if(f){tone(880,.07,'sine',.2);tone(1320,.1,'sine',.12,.06)}inspect()}
+ else if(tool=='del'){if(f){burst(...mid(f),10,'#999',120);tone(260,.09,'sine',.18)}kill(f);if(sel==f){sel=null;inspect()}}
+ else if(!f)place(tool,p);
+ else if(first&&f.t==tool){sel=f;inspect()}
+ else if(first&&tool!='wire'){kill(f);place(tool,p)}
+ save()}
+const pts=new Map();let g;
+function hit(ev){const p=edge(ev),f=E.find(e=>e.h==p.h&&e.x==p.x&&e.y==p.y);if(!f)return;const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse()),[x,y]=mid(f);return Math.abs(q.x-x)<26&&Math.abs(q.y-y)<26?f:null}
+let drag,ghost;
+const over=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('#s');
+$('#tools').onpointerdown=e=>{const k=e.target.closest('button')?.dataset.k;if(k&&!['sel','del','pan'].includes(k))drag={k,x:e.clientX,y:e.clientY}};
+addEventListener('pointermove',e=>{if(!drag)return;ghost=null;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10&&over(e)){const p=edge(e);ghost=mk(drag.k,p.x,p.y,p.h)}});
+addEventListener('pointerup',e=>{if(ghost&&over(e)){const p=edge(e);place(drag.k,p)}drag=ghost=null});
+addEventListener('pointercancel',()=>drag=ghost=null);
+svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);if(pts.size==1){const f=hit(e);g={s:e,moved:false,multi:false,btn:e.button>0,hit:f&&e.button==0&&tool!='del'&&tool!='pan'&&!(tool=='wire'&&f.t=='wire')?f:null}}else g.multi=true};
+svg.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;
+ if(pts.size==2){const q=[...pts.values()].find(p=>p.pointerId!=e.pointerId),d=p=>Math.hypot(p.clientX-q.clientX,p.clientY-q.clientY);
+  cam.x-=(e.clientX-o.clientX)/2/cam.z;cam.y-=(e.clientY-o.clientY)/2/cam.z;if(d(o)>10)zoomAt((e.clientX+q.clientX)/2,(e.clientY+q.clientY)/2,d(e)/d(o))}
+ else if(!g.multi){if(!g.moved&&Math.hypot(e.clientX-g.s.clientX,e.clientY-g.s.clientY)<8)return;
+  if(g.hit){if(!g.moved)tone(200,.2,'sine',.25,0,600);const p=edge(e);move(g.hit,p);sel=g.hit}
+  else if(!g.btn&&(tool=='wire'||tool=='del')){if(!g.moved)act(g.s,true);act(e)}else{cam.x-=(e.clientX-o.clientX)/cam.z;cam.y-=(e.clientY-o.clientY)/cam.z;clamp()}
+  g.moved=true}
+ pts.set(e.pointerId,e)};
+svg.onpointerup=e=>{if(!pts.delete(e.pointerId)||g.multi)return;if(g.moved){if(g.hit){pop(g.hit);inspect();save()}}else if(!g.btn&&tool!='pan')act(e,true)};
+svg.onpointercancel=e=>pts.delete(e.pointerId);
+svg.oncontextmenu=e=>e.preventDefault();
+svg.onwheel=e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))};
+$('#in').onclick=()=>zoomMid(1.25);$('#uit').onclick=()=>zoomMid(.8);$('#mid').onclick=()=>recenter();
+for(const[name,keys] of [['Gereedschap',['sel','wire','del','pan']],['Voeding en bediening',['bat','sw','fuse']],['Onderdelen',['lamp','led','res','mot','cap','buz']],['Meettoestellen',['am','vm']]]){const g=document.createElement('div');g.className='grp';g.innerHTML=`<small>${name}</small><div></div>`;
+ for(const k of keys){const b=document.createElement('button'),ic={sel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 8-6 1.5-3 6z"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l9-11 7 6-8 9H8zM9 11l7 6M8 20h12"/></svg>',pan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>'}[k],letter={am:'A',vm:'V',mot:'M'}[k];b.innerHTML=(ic?`<i>${ic}</i>`:`<svg class="ic" viewBox="-42 -26 84 52">${schema(mk(k,0,0,true))}${letter?Tx(letter,0,6,'var(--ink)',17):''}</svg>`)+T[k][0];b.setAttribute('aria-pressed',k==tool);b.dataset.k=k;b.onclick=()=>{tool=k;sel=null;inspect();tone(660,.05,'sine',.1);document.querySelectorAll('#tools button').forEach(x=>x.setAttribute('aria-pressed',x==b))};g.lastChild.append(b)}
+ $('#tools').append(g)}
+const view=r=>{real=r;$('#vS').setAttribute('aria-pressed',!r);$('#vE').setAttribute('aria-pressed',r)};
+$('#vS').onclick=()=>view(false);$('#vE').onclick=()=>view(true);
+$('#wis').onclick=()=>{tone(330,.12,'sine',.14);E=[];sel=null;inspect();save()};
+try{E=JSON.parse(localStorage.getItem('kring'))||[]}catch{}
+E.forEach(e=>{e.col??=0;if(/^kroon/.test(e.t))e.t='wire'});
+inspect();save();
+let last=performance.now(),tick=0;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function loop(now){const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;step(dt);juice(dt);
+ if(!calm)for(const e of E){const a=Math.abs(e.I);if(a>1e-4)e.off=(e.off+Math.sign(e.I)*dt*Math.min(90,15+25*Math.log10(1+a*100)))%20;
+  if(e.t=='mot')e.ang=(e.ang+e.I*dt*900)%360}
+ draw();if(now-tick>200){tick=now;panels()}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
